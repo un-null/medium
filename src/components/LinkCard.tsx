@@ -31,7 +31,7 @@ export async function LinkCard({ url }: { url: string }) {
 			href={url}
 			target="_blank"
 			rel="noopener noreferrer"
-			className="my-6 flex overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 no-underline transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-600"
+			className="my-6 flex overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 no-underline transition-colors hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
 		>
 			{ogp.image && (
 				<span className="hidden w-40 shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-900 sm:block sm:w-48">

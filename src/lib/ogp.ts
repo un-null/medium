@@ -1,3 +1,5 @@
+import { cacheLife } from "next/cache";
+
 export type OgpData = {
 	title: string;
 	description?: string;
@@ -53,6 +55,9 @@ function resolveImage(
 }
 
 export async function fetchOgp(url: string): Promise<OgpData | null> {
+	"use cache";
+	cacheLife("days");
+
 	let target: URL;
 	try {
 		target = new URL(url);
@@ -69,7 +74,6 @@ export async function fetchOgp(url: string): Promise<OgpData | null> {
 			},
 			redirect: "follow",
 			signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-			next: { revalidate: 60 * 60 * 24 },
 		});
 		if (!res.ok) return null;
 		const contentType = res.headers.get("content-type") ?? "";
