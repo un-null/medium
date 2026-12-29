@@ -1,5 +1,6 @@
 import { AuthorAvatar } from "@/components/AuthorAvatar";
 import { ClapButton } from "@/components/layout/clap-button";
+import { normalizeMdxAutolinks } from "@/lib/normalize-mdx";
 import { getPostBySlug } from "@/lib/posts";
 import { useMDXComponents } from "@/mdx-components";
 import { MoveLeft } from "lucide-react";
@@ -41,7 +42,7 @@ async function ArticleContent({ slug }: { slug: string }) {
 	if (!article || !article.content_mdx) return notFound();
 
 	const { content } = await compileMDX({
-		source: article.content_mdx,
+		source: normalizeMdxAutolinks(article.content_mdx),
 		options: {
 			mdxOptions: {
 				remarkPlugins: [remarkGfm],

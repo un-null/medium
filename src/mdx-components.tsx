@@ -1,11 +1,33 @@
-import type { MDXComponents } from "mdx/types";
 import { ArticleImage } from "@/components/ArticleImage";
+import { LinkCard } from "@/components/LinkCard";
+import type { MDXComponents } from "mdx/types";
+import { Children, isValidElement, type ReactNode, Suspense } from "react";
+
+const LINK_CLASS =
+	"underline underline-offset-4 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-500 transition-colors";
 
 function getYouTubeId(url: string): string | null {
 	const m = url.match(
 		/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtube\.com\/embed\/)([^?&]+)/,
 	);
 	return m ? m[1] : null;
+}
+
+function getStandaloneUrl(children: ReactNode): string | null {
+	const nodes = Children.toArray(children).filter(
+		(node) => !(typeof node === "string" && node.trim() === ""),
+	);
+	if (nodes.length !== 1) return null;
+
+	const node = nodes[0];
+	if (!isValidElement<{ href?: string; children?: ReactNode }>(node)) {
+		return null;
+	}
+	const href = node.props.href;
+	if (!href || !/^https?:\/\//.test(href) || getYouTubeId(href)) return null;
+
+	const text = Children.toArray(node.props.children).join("").trim();
+	return text === href ? href : null;
 }
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
@@ -19,11 +41,34 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 		h3: ({ children }) => (
 			<h3 className="my-4 text-lg font-bold">{children}</h3>
 		),
-		p: ({ children }) => (
-			<p className="my-4 whitespace-pre-wrap break-words leading-loose">
-				{children}
-			</p>
-		),
+		p: ({ children }) => {
+			const standaloneUrl = getStandaloneUrl(children);
+			if (standaloneUrl) {
+				return (
+					<Suspense
+						fallback={
+							<p className="my-4 break-words leading-loose">
+								<a
+									href={standaloneUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className={LINK_CLASS}
+								>
+									{standaloneUrl}
+								</a>
+							</p>
+						}
+					>
+						<LinkCard url={standaloneUrl} />
+					</Suspense>
+				);
+			}
+			return (
+				<p className="my-4 whitespace-pre-wrap break-words leading-loose">
+					{children}
+				</p>
+			);
+		},
 		ul: ({ children }) => (
 			<ul className="my-4 list-disc list-inside">{children}</ul>
 		),
@@ -54,7 +99,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 					href={href}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="underline underline-offset-4 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-500 transition-colors"
+					className={LINK_CLASS}
 				>
 					{children}
 				</a>
